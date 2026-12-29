@@ -65,10 +65,12 @@ export function Stage() {
       scrollTo({ top: to, behavior: calm ? "instant" : "smooth" });
     };
 
-    root.classList.add("js");
+    // "boot" hides the other projects at once, so their text never flashes over the first page.
+    root.classList.add("js", "boot");
     layout();
     if (location.hash.length > 1) document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: "instant" });
     update();
+    const booted = setTimeout(() => root.classList.remove("boot"), 100);
 
     import("@/scene/engine").then(({ Engine }) => {
       if (gone || !canvas.current) return;
@@ -93,13 +95,14 @@ export function Stage() {
     document.addEventListener("click", jump);
     return () => {
       gone = true;
+      clearTimeout(booted);
       watch.disconnect();
       removeEventListener("scroll", update);
       removeEventListener("resize", resized);
       removeEventListener("keydown", keys);
       document.removeEventListener("click", jump);
       engine?.dispose();
-      root.classList.remove("js", "has-3d", "reading");
+      root.classList.remove("js", "boot", "has-3d", "reading");
     };
   }, []);
 
