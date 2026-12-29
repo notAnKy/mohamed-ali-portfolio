@@ -1,201 +1,126 @@
-export type ProjectLink = { label: string; href: string; kind: "live" | "play" | "source" };
+import type { ModelName } from "@/scene/models";
 
+export type ProjectLink = { label: string; href: string };
+export type Shot = { src: string; w: number; h: number; alt: string };
 export type Project = {
   id: string;
   name: string;
-  shortName: string;
-  kind: string;
-  summary: string;
-  detail: string;
-  buildNote?: string;
-  stack: string[];
+  group: string;
+  line: string;
+  fact: string;
+  stack: string;
+  model: ModelName;
+  bg: string;
+  ink: string;
   links: ProjectLink[];
-  image?: string;
-  imageAlt?: string;
+  shots: Shot[];
 };
 
-const initialFeaturedProjects: Project[] = [
+const DARK = "#1b1440";
+const LIGHT = "#ffffff";
+const gh = (repo: string) => `https://github.com/notAnKy/${repo}`;
+const release = (repo: string) => `${gh(repo)}/releases/latest`;
+const shots = (name: string, list: [number, number, string][]): Shot[] => list.map(([w, h, alt], i) => ({ src: `/shots/${name}-${i + 1}`, w, h, alt }));
+
+export const projects: Project[] = [
   {
-    id: "riftbound",
-    name: "Riftbound Survivors",
-    shortName: "RIFTBOUND",
-    kind: "SOLO GAME DEV · GODOT 4",
-    summary: "Twenty waves. One arena. Every run asks what you keep and what you risk.",
-    detail: "A wave-survival game built solo. Move to survive while weapons fire automatically; shape the run in a shop between waves. Local co-op brings two players into the same arena.",
-    buildNote: "11 weapons · 25 items · 2-player local co-op",
-    stack: ["Godot 4", "GDScript", "Local co-op"],
-    image: "/projects/riftbound-combat.png",
-    imageAlt: "Riftbound Survivors combat screenshot showing the player, enemies and wave HUD",
-    links: [
-      { label: "Play latest build", href: "https://github.com/notAnKy/riftbound-survivors/releases/latest", kind: "play" },
-      { label: "Visit game site", href: "https://riftbound-web-iota.vercel.app/", kind: "live" },
-      { label: "Game source", href: "https://github.com/notAnKy/riftbound-survivors", kind: "source" },
-      { label: "Site source", href: "https://github.com/notAnKy/riftbound-web", kind: "source" },
-    ],
+    id: "disklens", name: "DiskLens", group: "Windows apps", model: "disk", bg: "#12b5a6", ink: DARK,
+    line: "Shows what is filling your disk, finds duplicates and junk, and frees up space safely.",
+    fact: "It scans 1.8 million files in about 8 seconds, and never touches Windows or your apps.",
+    stack: "Rust, Tauri, TypeScript",
+    links: [{ label: "Download", href: release("DiskLens") }, { label: "Code", href: gh("DiskLens") }],
+    shots: shots("disklens", [[1280, 800, "DiskLens showing folders by size next to a coloured map of the disk"], [1280, 800, "The page that lists what can be removed safely"], [1280, 800, "The duplicate files page"]]),
   },
   {
-    id: "hardwareprobe",
-    name: "HardwareProbe",
-    shortName: "HARDWARE PROBE",
-    kind: "BROWSER TOOL · LIVE",
-    summary: "A field kit for the things between your hands and your screen.",
-    detail: "Check controllers, displays, GPUs, speakers, microphones, keyboards and mice through browser APIs.",
-    buildNote: "Device checks run in your browser; the app has no backend and uploads nothing.",
-    stack: ["React", "TypeScript", "Browser APIs"],
-    image: "/projects/hardwareprobe-gamepad.png",
-    imageAlt: "HardwareProbe controller tester with a connected DualShock 4 and live input measurements",
-    links: [
-      { label: "Open HardwareProbe", href: "https://hardwareprobe.vercel.app/", kind: "live" },
-      { label: "Source", href: "https://github.com/notAnKy/hardwareprobe", kind: "source" },
-    ],
+    id: "postswap", name: "PostSwap", group: "Windows apps", model: "swap", bg: "#dfe6ff", ink: DARK,
+    line: "A fast API client like Postman, with no account. Your requests are plain files you can keep in git.",
+    fact: "The installer is under 5 MB, and it opens your Postman collections.",
+    stack: "Rust, Tauri, React, TypeScript",
+    links: [{ label: "Download", href: release("postswap") }, { label: "Code", href: gh("postswap") }],
+    shots: shots("postswap", [[1400, 875, "PostSwap with a request and its JSON answer"], [1400, 875, "Three tests written in JavaScript, all passing"], [1400, 875, "PostSwap in dark mode"]]),
   },
   {
-    id: "clip",
-    name: "Clip",
-    shortName: "CLIP",
-    kind: "OFFLINE WINDOWS EDITOR",
-    summary: "Wide gameplay in. One vertical cut out.",
-    detail: "Trim several clips, keep the action framed, add hook text and music, then export a single short.",
-    buildNote: "The preview and exported video use the same FFmpeg filter graph.",
-    stack: ["Electron", "React", "TypeScript", "FFmpeg"],
-    image: "/projects/clip-trim-crop.png",
-    imageAlt: "Clip's video crop editor with trim handles and a vertical export preview",
-    links: [
-      { label: "Download latest release", href: "https://github.com/notAnKy/clip/releases", kind: "play" },
-      { label: "Source", href: "https://github.com/notAnKy/clip", kind: "source" },
-    ],
+    id: "gamescan", name: "GameScan", group: "Windows apps", model: "gamepad", bg: "#b9ee3f", ink: DARK,
+    line: "An honest checkup for your gaming PC. Every change is explained, and every change can be undone.",
+    fact: "There is no magic button. It shows what is going on and lets you decide.",
+    stack: "Rust, Tauri, TypeScript",
+    links: [{ label: "Download", href: release("gamescan") }, { label: "Code", href: gh("gamescan") }],
+    shots: shots("gamescan", [[1360, 860, "GameScan overview with live processor, graphics card and memory use"], [1360, 860, "The list of Windows settings that help games"], [1360, 860, "The network test with ping and packet loss"]]),
   },
   {
-    id: "plates",
-    name: "Tunisian Plate Recognition",
-    shortName: "PLATE / 93.3%",
-    kind: "COMPUTER VISION · IN2 TECHNOLOGIES",
-    summary: "A two-stage vision system, built for a local plate format.",
-    detail: "YOLOv8 locates Tunisian plates, then a character-recognition model reads them without an external OCR engine.",
-    buildNote: "93.3% exact full-plate accuracy on a held-out test set.",
-    stack: ["Python", "YOLOv8", "PyTorch", "OpenCV"],
-    image: "/projects/cam2drive-plates.png",
-    imageAlt: "Cam2Drive license plate review dashboard with its date filter open and detected vehicle results",
-    links: [
-      { label: "AI service source", href: "https://github.com/notAnKy/Cam2Drive-Backend-AI", kind: "source" },
-      { label: "Dashboard source", href: "https://github.com/notAnKy/Cam2Drive-Frontend", kind: "source" },
-    ],
+    id: "site-x-ray", name: "Site X-ray", group: "Security", model: "ribs", bg: "#0b57d8", ink: LIGHT,
+    line: "A browser extension that shows who is watching you on any website, with a grade from A to F.",
+    fact: "Each rib is another company the page talks to. The orange ones are trackers.",
+    stack: "TypeScript, browser extension",
+    links: [{ label: "Download", href: release("site-x-ray") }, { label: "Code", href: gh("site-x-ray") }],
+    shots: shots("xray", [[1200, 675, "A shop drawn as a ribcage with three new trackers and a grade of C"], [1280, 800, "The X-ray drawn over a real page, with its hidden trackers listed"], [400, 560, "Two scans of the same site compared"]]),
+  },
+  {
+    id: "syn-flood", name: "SYN Flood IDPS", group: "Security", model: "shield", bg: "#14184a", ink: LIGHT,
+    line: "Detects a denial-of-service attack with machine learning, then blocks the attacker by itself.",
+    fact: "I recorded my own traffic, compared seven models and put the best one in a live detector.",
+    stack: "Python, Scapy, scikit-learn, iptables",
+    links: [{ label: "See the 3D slides", href: "https://syn-flood-idps-presentation.vercel.app" }, { label: "Code", href: gh("syn-flood-idps") }],
+    shots: shots("syn", [[1002, 352, "The detector raising an alert and blocking the attacker"], [1210, 605, "The seven models compared"], [960, 720, "Why a simple packet limit is not enough"]]),
+  },
+  {
+    id: "substitute-king", name: "The Substitute King", group: "Games", model: "crown", bg: "#7b3fe4", ink: LIGHT,
+    line: "A card game where you steal your enemy's next move and hit him with it.",
+    fact: "Over 180 cards, three characters, and a story that goes on each time you die.",
+    stack: "Godot, GDScript",
+    links: [{ label: "Get the game", href: "https://play-substitute-king.vercel.app" }, { label: "itch.io", href: "https://notanky.itch.io/the-substitute-king" }],
+    shots: shots("king", [[1200, 630, "The Substitute King title picture"], [1200, 675, "The gods offering their powers"], [1200, 675, "The shop between fights"]]),
+  },
+  {
+    id: "zombie-world", name: "Zombie World", group: "Games", model: "zombie", bg: "#ff7a2f", ink: DARK,
+    line: "3D zombie survival, alone or with up to three friends. Build a town and hold out against the hordes.",
+    fact: "Seven lands, 29 guns, 20 kinds of zombies and six bosses.",
+    stack: "Godot, GDScript",
+    links: [{ label: "Get the game", href: "https://zombieworldweb.vercel.app" }],
+    shots: shots("zombie", [[1200, 630, "Four players on a street at night"], [1400, 788, "The city"], [1400, 788, "The forest"], [1400, 788, "The snow land"]]),
+  },
+  {
+    id: "wraith", name: "Wraith: Hollow Spire", group: "Games", model: "city", bg: "#cf1679", ink: LIGHT,
+    line: "Swing, glide and dive through a neon comic-book city, right in your browser.",
+    fact: "Nothing to install. It runs best in Chrome or Edge on a computer.",
+    stack: "Three.js, WebGPU, JavaScript",
+    links: [{ label: "Play now", href: "https://wraith-hollow-spire.vercel.app" }, { label: "Code", href: gh("wraith-hollow-spire") }],
+    shots: shots("wraith", [[1400, 788, "Swinging above a neon street"], [1400, 788, "Diving head first toward the city"], [1400, 788, "The towers of Hollow Spire"]]),
+  },
+  {
+    id: "fnhub", name: "FNHub", group: "Web apps", model: "island", bg: "#27b1ff", ink: DARK,
+    line: "Everything Fortnite in one place: live item shop, player stats, cosmetics, map and news.",
+    fact: "The shop page counts down to the next refresh.",
+    stack: "React, TypeScript, Tailwind CSS",
+    links: [{ label: "Open", href: "https://fortnitehub.vercel.app" }, { label: "Code", href: gh("fortnitehub") }],
+    shots: shots("fnhub", [[1400, 875, "The live item shop"], [1400, 875, "The interactive map"], [1400, 875, "The player stats page"]]),
+  },
+  {
+    id: "game-library", name: "Game Library", group: "Web apps", model: "shelf", bg: "#a9eec8", ink: DARK,
+    line: "Track, rate and review the games you play, and share your collection on a public profile.",
+    fact: "Friends, lists and an activity feed, with real accounts behind them.",
+    stack: "Next.js, TypeScript, Supabase",
+    links: [{ label: "Open", href: "https://game-library-cyan-ten.vercel.app" }, { label: "Code", href: gh("game-library") }],
+    shots: shots("library", [[1400, 875, "Popular games to discover"], [1400, 875, "A personal game library"], [1400, 875, "A public player profile"]]),
   },
 ];
 
-export const featuredProjects: Project[] = [
-  ...initialFeaturedProjects,
-  {
-    id: "game-library", name: "Game Library", shortName: "GAME LIBRARY", kind: "SOCIAL GAME PLATFORM · LIVE",
-    summary: "A web app for tracking, reviewing and discovering games with friends.",
-    detail: "Player profiles, collection progression, reviews, curated lists and a shared activity feed.",
-    buildNote: "Supabase supports the player profiles, collections and community features.",
-    stack: ["Next.js", "TypeScript", "Supabase"], image: "/projects/game-library-profile.webp",
-    imageAlt: "Game Library public player profile showing collection progression and social information",
-    links: [
-      { label: "Visit live app", href: "https://game-library-cyan-ten.vercel.app/", kind: "live" },
-      { label: "Source", href: "https://github.com/notAnKy/game-library", kind: "source" },
-    ],
-  },
-  {
-    id: "fnhub", name: "FNHub", shortName: "FNHUB", kind: "COMPANION WEB APP · LIVE",
-    summary: "Shop, map, player stats and game news together in one companion app.",
-    detail: "A React app with a live item shop, interactive map, cosmetics browser, player stats, news and a game-modes explorer, using public API data.",
-    buildNote: "A small Vercel API proxy keeps the external service key out of the browser.",
-    stack: ["React", "TypeScript", "Tailwind CSS"], image: "/projects/fnhub-map.png",
-    imageAlt: "FNHub companion app map page screenshot",
-    links: [
-      { label: "Visit FNHub", href: "https://fortnitehub.vercel.app/", kind: "live" },
-      { label: "Source", href: "https://github.com/notAnKy/fortnitehub", kind: "source" },
-    ],
-  },
-];
+export const groups = [...new Set(projects.map((p) => p.group))];
 
-export const labProjects: Project[] = [
-  {
-    id: "studymind", name: "StudyMind", shortName: "STUDYMIND", kind: "FOUR-AGENT STUDY WORKFLOW",
-    summary: "Four focused agents turn course material into a study session.",
-    detail: "Summarizer extracts key points, Quiz Maker creates questions, Reviewer scores output, and Explainer answers follow-up questions about the source material.",
-    stack: ["LangGraph", "FastAPI", "React", "PostgreSQL"], image: "/projects/studymind-home.png",
-    imageAlt: "StudyMind document upload screen for its four-agent study workflow",
-    links: [{ label: "Source", href: "https://github.com/notAnKy/smart-study-assistant", kind: "source" }],
-  },
-  {
-    id: "secureops", name: "SecureOps", shortName: "SECUREOPS", kind: "SECURITY OPERATIONS PLATFORM",
-    summary: "Client requests move through specialist work and report review.",
-    detail: "An academic full-stack platform with distinct Client, Admin and Employee portals, request tracking, task assignment and report validation.",
-    stack: ["React", "Spring Boot", "Spring Security", "PostgreSQL"],
-    links: [
-      { label: "Frontend source", href: "https://github.com/notAnKy/secureops-frontend", kind: "source" },
-      { label: "Backend source", href: "https://github.com/notAnKy/secureops-backend", kind: "source" },
-    ],
-  },
-  {
-    id: "isitvibecoded", name: "IsItVibeCoded", shortName: "IS IT VIBE CODED?", kind: "WEBSITE INSPECTOR",
-    summary: "An explainable score with the evidence next to it.",
-    detail: "Inspects a public page's structure, styling, metadata, content and accessibility. Its own documentation says the Vibe Score is a pattern index, not proof of authorship.",
-    stack: ["Next.js", "TypeScript", "Cheerio", "Playwright"], image: "/projects/vibecoded-analysis.png",
-    imageAlt: "IsItVibeCoded synthetic example report with score, confidence and evidence categories",
-    links: [{ label: "Source", href: "https://github.com/notAnKy/isitvibecoded", kind: "source" }],
-  },
-  {
-    id: "cam2drive", name: "Cam2Drive", shortName: "CAM2DRIVE", kind: "CLIENT SAAS · ACOBA",
-    summary: "AI video analysis inside an existing surveillance platform.",
-    detail: "The React dashboard joins a Node/Express auth service and a FastAPI vision service for detection, plate recognition, people counting and heatmaps.",
-    stack: ["React", "Node.js", "FastAPI", "YOLOv8", "OpenCV"], image: "/projects/cam2drive-plates.png",
-    imageAlt: "Cam2Drive license-plate dashboard screenshot",
-    links: [
-      { label: "Dashboard source", href: "https://github.com/notAnKy/Cam2Drive-Frontend", kind: "source" },
-      { label: "Vision service", href: "https://github.com/notAnKy/Cam2Drive-Backend-AI", kind: "source" },
-      { label: "Auth service", href: "https://github.com/notAnKy/Cam2Drive-Server-Node", kind: "source" },
-    ],
-  },
-  {
-    id: "internship-assistant", name: "Internship Assistant", shortName: "INTERNSHIP ASSISTANT", kind: "DOCUMENT-GROUNDED CAREER TOOL",
-    summary: "Job-fit feedback grounded in a CV and job description.",
-    detail: "A RAG workflow surfaces source citations alongside CV analysis, skill gaps and interview preparation.",
-    stack: ["React", "FastAPI", "LangChain", "ChromaDB"],
-    links: [
-      { label: "Frontend source", href: "https://github.com/notAnKy/internship-assistant-frontend", kind: "source" },
-      { label: "Backend source", href: "https://github.com/notAnKy/internship-assistant-backend", kind: "source" },
-    ],
-  },
-  {
-    id: "marsa", name: "Marsa Storefront", shortName: "MARSA", kind: "FULL-STACK STOREFRONT",
-    summary: "An end-to-end storefront for a fictional Tunisian clothing label.",
-    detail: "Guest checkout, customer accounts, stock-aware sizes and an admin back office built as an engineering project.",
-    stack: ["Next.js", "Prisma", "PostgreSQL"],
-    links: [{ label: "Source", href: "https://github.com/notAnKy/marsa-storefront", kind: "source" }],
-  },
-  {
-    id: "agent-select", name: "Agent Select Case Study", shortName: "AGENT SELECT", kind: "DESIGN CASE STUDY",
-    summary: "A standalone case-study repository.", detail: "The public repository contains the case-study deliverable.", stack: ["HTML"],
-    links: [{ label: "Case study source", href: "https://github.com/notAnKy/agent-select-case-study", kind: "source" }],
-  },
-  {
-    id: "tijara", name: "TIJARA Online Shop", shortName: "TIJARA", kind: "SYMFONY E-COMMERCE",
-    summary: "Product discovery and cart management with a role-aware admin side.",
-    detail: "A Symfony and MySQL application for browsing, searching and managing products and client carts.", stack: ["Symfony", "PHP", "MySQL", "Twig"],
-    links: [{ label: "Source", href: "https://github.com/notAnKy/TIJARA-Online-Shop-Symfony", kind: "source" }],
-  },
-  {
-    id: "attendance", name: "Time Tracker", shortName: "TIME TRACKER", kind: "DESKTOP ATTENDANCE TOOL",
-    summary: "An employee attendance and work-hours application.",
-    detail: "Administrator and employee interfaces, authentication, reporting and PDF exports. The CV also lists a separate Quetatech attendance application.",
-    stack: ["PHP Desktop", "SQLite"],
-    links: [{ label: "Source", href: "https://github.com/notAnKy/time-tracker-application", kind: "source" }],
-  },
-  {
-    id: "wp-club", name: "Club Management API", shortName: "WP / CLUB API", kind: "WORDPRESS PLUGIN",
-    summary: "REST endpoints for clubs, members and owners.", detail: "A WordPress plugin that adds API key authentication and club-management data tables.", stack: ["PHP", "WordPress REST API"],
-    links: [{ label: "Source", href: "https://github.com/notAnKy/WordPress-Club-Management-API-Plugin", kind: "source" }],
-  },
-  {
-    id: "wp-qr", name: "QR Document Search", shortName: "WP / QR DOCS", kind: "WORDPRESS PLUGIN",
-    summary: "Find and open documents by scanning a QR code or entering a reference.",
-    detail: "A WordPress plugin for QR-assisted PDF lookup in an uploads directory.", stack: ["PHP", "WordPress"],
-    links: [{ label: "Source", href: "https://github.com/notAnKy/WordPress-QR-Doc-Search", kind: "source" }],
-  },
+export type MoreProject = { name: string; line: string; href: string; code?: string };
+export const moreProjects: MoreProject[] = [
+  { name: "HardwareProbe", line: "Test your controller, screen, keyboard, mouse and sound in the browser", href: "https://hardwareprobe.vercel.app", code: gh("hardwareprobe") },
+  { name: "Whiteboard", line: "Infinite whiteboard for diagrams, sticky notes and sketches", href: "https://whiteboard-xi-eight.vercel.app", code: gh("whiteboard") },
+  { name: "Riftbound Survivors", line: "Wave-survival game with 20 waves and local co-op", href: "https://riftbound-web-iota.vercel.app", code: gh("riftbound-survivors") },
+  { name: "2048", line: "The classic puzzle with a daily challenge and a leaderboard", href: "https://2048-gamma-seven.vercel.app", code: gh("2048") },
+  { name: "Nova", line: "Team chat with channels, direct messages, files and tasks", href: "https://nova-seven-bice.vercel.app", code: gh("nova") },
+  { name: "Internet Test", line: "Speed test that rates your connection for gaming, streaming and calls", href: "https://internettest-ruby.vercel.app", code: gh("internettest") },
+  { name: "IsItVibeCoded", line: "Checks a website for signs of AI-assisted coding", href: "https://isitvibecoded-theta.vercel.app", code: gh("isitvibecoded") },
+  { name: "Replay", line: "Press Alt+F10 to save the last 20 seconds of your game", href: gh("Replay") },
+  { name: "Clip", line: "Turns gameplay clips into vertical videos for TikTok and Shorts", href: gh("clip") },
+  { name: "Plan", line: "A calm Android planner for tasks and events, with no account", href: gh("plan") },
+  { name: "StudyMind", line: "Four AI agents that summarise your course, quiz you and explain it", href: gh("smart-study-assistant") },
+  { name: "SecureOps", line: "Connects companies with security specialists, from request to report", href: gh("secureops-frontend") },
+  { name: "Internship Assistant", line: "Compares your CV with a job offer and shows its sources", href: gh("internship-assistant-frontend") },
+  { name: "3D world", line: "My first 3D portfolio, where you drive a car between projects", href: "https://notanky.github.io/", code: gh("notanky.github.io") },
 ];
-
-export const archiveProjects = [...featuredProjects, ...labProjects];

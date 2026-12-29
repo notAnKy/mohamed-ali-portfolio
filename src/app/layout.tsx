@@ -1,40 +1,42 @@
 import type { Metadata, Viewport } from "next";
+import { Albert_Sans, Anybody } from "next/font/google";
 import "./globals.css";
+import { profile } from "@/data/profile";
 import { siteUrl } from "@/data/site";
 
+const display = Anybody({ subsets: ["latin"], axes: ["wdth"], variable: "--display" });
+const text = Albert_Sans({ subsets: ["latin"], variable: "--text" });
+
+const description = "Windows apps, security tools, games and websites by Mohamed Ali Jemmali, a cybersecurity engineering student in Tunisia.";
+
 export const metadata: Metadata = {
-  title: "Mohamed Ali Jemmali — Software Engineer",
-  description: "Software engineer and engineering student from Mahdia, Tunisia. I build useful web apps, browser tools and computer-vision systems.",
+  title: "Mohamed Ali Jemmali, software and security",
+  description,
   icons: { icon: "/favicon.svg" },
   metadataBase: siteUrl,
   alternates: siteUrl ? { canonical: siteUrl } : undefined,
-  openGraph: {
-    title: "Mohamed Ali Jemmali — Software Engineer",
-    description: "Useful web apps, browser tools and computer-vision systems built in Tunisia.",
-    type: "website",
-  },
+  openGraph: { title: "Mohamed Ali Jemmali", description, type: "website" },
+  twitter: { card: "summary_large_image" },
 };
 
-export const viewport: Viewport = {
-  themeColor: "#121314",
-};
+export const viewport: Viewport = { themeColor: "#ffc21a", viewportFit: "cover" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const personSchema = {
+  const person = {
     "@context": "https://schema.org",
     "@type": "Person",
-    name: "Mohamed Ali Jemmali",
-    jobTitle: "Software Engineer — Full-Stack, AI & Computer Vision",
+    name: profile.name,
+    jobTitle: "Software developer and cybersecurity engineering student",
     address: { "@type": "PostalAddress", addressLocality: "Mahdia", addressCountry: "TN" },
-    email: "jemmalimohamed0@gmail.com",
-    sameAs: ["https://github.com/notAnKy"],
+    email: profile.email,
+    sameAs: [profile.github],
   };
 
   return (
-    <html lang="en">
+    <html lang="en" className={`${display.variable} ${text.variable}`} suppressHydrationWarning>
       <body>
         {children}
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(person) }} />
       </body>
     </html>
   );
