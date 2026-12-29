@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Albert_Sans, Anybody } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
 import { profile } from "@/data/profile";
 import { siteUrl } from "@/data/site";
@@ -37,6 +39,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body>
         {children}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(person) }} />
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );
